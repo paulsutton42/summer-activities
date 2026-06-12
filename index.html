@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Summer Quest</title>
+<style>
+  :root {
+    --sky: #FFE08A;
+    --sky-2: #FFB454;
+    --sun: #FF8A3D;
+    --grass: #4CB97A;
+    --grass-deep: #2E8C5A;
+    --ocean: #2BA3C4;
+    --ink: #1F3A2E;
+    --cream: #FFF8EC;
+    --card: #FFFFFF;
+    --shadow: rgba(31, 58, 46, 0.16);
+    --coral: #FF6B5C;
+    --berry: #8C5BD6;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: linear-gradient(170deg, var(--sky) 0%, var(--sky-2) 38%, var(--grass) 100%);
+    background-attachment: fixed;
+    color: var(--ink);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    padding: 18px 16px 60px;
+  }
+  h1, h2, h3 { font-family: 'Baloo 2', 'Nunito', sans-serif; margin: 0; }
+
+  /* ---------- Header / Bank ---------- */
+  .header {
+    text-align: center;
+    margin: 6px 0 18px;
+  }
+  .header .sun-badge {
+    font-size: 40px;
+    line-height: 1;
+    filter: drop-shadow(0 4px 6px rgba(255,138,61,0.4));
+  }
+  .header h1 {
+    font-size: 30px;
+    font-weight: 800;
+    color: var(--ink);
+    letter-spacing: 0.5px;
+    margin-top: 2px;
+  }
+  .header .sub { font-size: 14px; font-weight: 700; color: var(--grass-deep); opacity: 0.85; }
+
+  .bank {
+    background: var(--card);
+    border-radius: 28px;
+    padding: 22px 20px 20px;
+    box-shadow: 0 12px 30px var(--shadow);
+    max-width: 760px;
+    margin: 0 auto 22px;
+    position: relative;
+    overflow: hidden;
+  }
+  .bank::before {
+    content: "";
+    position: absolute; top: -40px; right: -40px;
+    width: 140px; height: 140px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,180,84,0.25), transparent 70%);
+  }
+  .bank-label {
+    font-size: 13px; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 1.5px; color: var(--sun); text-align: center;
+  }
+  .bank-big {
+    text-align: center;
+    font-family: 'Baloo 2', sans-serif;
+    font-size: 64px; font-weight: 800; line-height: 1;
+    color: var(--grass-deep); margin: 6px 0 2px;
+  }
+  .bank-big .unit { font-size: 24px; color: var(--ink); opacity: 0.55; }
+  .bank-row {
+    display: flex; justify-content: center; gap: 14px;
+    margin-top: 14px; flex-wrap: wrap;
+  }
+  .pill {
+    background: var(--cream);
+    border-radius: 16px; padding: 8px 16px;
+    font-size: 14px; font-weight: 800;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .pill .num { font-family: 'Baloo 2', sans-serif; font-size: 18px; }
+  .pill.earned .num { color: var(--grass-deep); }
+  .pill.spent .num { color: var(--coral); }
+
+  /* ---------- Section titles ---------- */
+  .section-title {
+    max-width: 760px; margin: 0 auto 12px;
+    display: flex; align-items: center; gap: 8px;
+    font-size: 20px; font-weight: 800; color: var(--ink);
+    padding-left: 4px;
+  }
+
+  /* ---------- Activity grid ---------- */
+  .grid {
+    max-width: 760px; margin: 0 auto 28px;
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px;
+  }
+  @media (max-width: 540px) { .grid { grid-template-columns: 1fr; } }
+  .activity {
+    background: var(--card);
+    border-radius: 22px; padding: 16px;
+    box-shadow: 0 8px 20px var(--shadow);
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .activity-head { display: flex; align-items: center; gap: 10px; }
+  .activity-emoji {
+    width: 46px; height: 46px; flex: none;
+    display: grid; place-items: center;
+    font-size: 26px; border-radius: 14px;
+    background: var(--cream);
+  }
+  .activity-name { font-weight: 800; font-size: 17px; line-height: 1.1; }
+  .activity-rate { font-size: 12px; font-weight: 700; color: var(--grass-deep); opacity: 0.75; }
+  .activity-actions { display: flex; gap: 8px; }
+  .add-btn {
+    flex: 1; border: none; cursor: pointer;
+    background: var(--grass); color: #fff;
+    font-family: 'Baloo 2', sans-serif; font-weight: 700;
+    font-size: 15px; padding: 12px 6px; border-radius: 14px;
+    transition: transform 0.08s ease, filter 0.15s ease;
+    box-shadow: 0 4px 0 var(--grass-deep);
+  }
+  .add-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--grass-deep); }
+  .add-btn small { display: block; font-size: 11px; font-weight: 700; opacity: 0.9; font-family: 'Nunito'; }
+  .activity-today {
+    font-size: 12px; font-weight: 700; color: var(--ink); opacity: 0.6;
+    min-height: 16px;
+  }
+
+  /* ---------- Spend / Timer ---------- */
+  .spend {
+    max-width: 760px; margin: 0 auto 28px;
+    background: var(--card); border-radius: 24px;
+    padding: 22px 20px; box-shadow: 0 10px 24px var(--shadow);
+    text-align: center;
+  }
+  .timer-display {
+    font-family: 'Baloo 2', sans-serif; font-weight: 800;
+    font-size: 60px; line-height: 1; color: var(--ocean);
+    margin: 6px 0 14px; letter-spacing: 1px;
+  }
+  .timer-display.low { color: var(--coral); }
+  .timer-btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .tbtn {
+    border: none; cursor: pointer;
+    font-family: 'Baloo 2', sans-serif; font-weight: 700; font-size: 16px;
+    padding: 13px 24px; border-radius: 16px; color: #fff;
+    transition: transform 0.08s ease;
+  }
+  .tbtn:active { transform: translateY(2px); }
+  .tbtn.start { background: var(--ocean); box-shadow: 0 4px 0 #1d7d97; }
+  .tbtn.pause { background: var(--sun); box-shadow: 0 4px 0 #cc6a26; }
+  .tbtn.stop  { background: var(--coral); box-shadow: 0 4px 0 #cc4f43; }
+  .spend-hint { font-size: 13px; font-weight: 700; color: var(--ink); opacity: 0.55; margin-top: 12px; }
+
+  /* ---------- History ---------- */
+  .history {
+    max-width: 760px; margin: 0 auto 24px;
+    background: var(--card); border-radius: 24px;
+    padding: 18px 20px; box-shadow: 0 10px 24px var(--shadow);
+  }
+  .history h3 { font-size: 18px; margin-bottom: 10px; }
+  .log-list { list-style: none; margin: 0; padding: 0; max-height: 220px; overflow-y: auto; }
+  .log-item {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 9px 4px; border-bottom: 1px dashed rgba(31,58,46,0.12);
+    font-size: 14px; font-weight: 700;
+  }
+  .log-item:last-child { border-bottom: none; }
+  .log-item .t { opacity: 0.5; font-size: 12px; }
+  .log-item .v { font-family: 'Baloo 2', sans-serif; }
+  .log-item .v.plus { color: var(--grass-deep); }
+  .log-item .v.minus { color: var(--coral); }
+  .log-empty { text-align: center; font-weight: 700; opacity: 0.45; padding: 16px 0; font-size: 14px; }
+
+  /* ---------- Footer controls ---------- */
+  .controls {
+    max-width: 760px; margin: 0 auto;
+    display: flex; gap: 10px; flex-wrap: wrap; justify-content: center;
+  }
+  .ctrl {
+    border: 2px solid rgba(31,58,46,0.18); background: rgba(255,255,255,0.6);
+    color: var(--ink); cursor: pointer;
+    font-family: 'Nunito'; font-weight: 800; font-size: 13px;
+    padding: 10px 16px; border-radius: 14px;
+  }
+  .ctrl:active { background: rgba(255,255,255,0.9); }
+  .ctrl.danger { color: var(--coral); border-color: rgba(255,107,92,0.4); }
+
+  /* ---------- Toast ---------- */
+  .toast {
+    position: fixed; left: 50%; bottom: 30px; transform: translateX(-50%) translateY(20px);
+    background: var(--ink); color: #fff; font-weight: 800; font-size: 15px;
+    padding: 12px 22px; border-radius: 18px; opacity: 0; pointer-events: none;
+    transition: opacity 0.25s ease, transform 0.25s ease; z-index: 50;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  input[type=file] { display: none; }
+
+  /* ---------- Tabs ---------- */
+  .tabs {
+    max-width: 760px; margin: 0 auto 20px;
+    display: flex; gap: 6px; background: rgba(255,255,255,0.5);
+    padding: 6px; border-radius: 18px;
+  }
+  .tab {
+    flex: 1; border: none; cursor: pointer;
+    font-family: 'Baloo 2', sans-serif; font-weight: 700; font-size: 16px;
+    padding: 11px; border-radius: 13px; color: var(--ink);
+    background: transparent; transition: background 0.15s ease, color 0.15s ease;
+  }
+  .tab.active { background: var(--card); color: var(--grass-deep); box-shadow: 0 4px 12px var(--shadow); }
+
+  /* ---------- Week nav ---------- */
+  .week-nav {
+    max-width: 760px; margin: 0 auto 16px;
+    display: flex; align-items: center; justify-content: center; gap: 16px;
+  }
+  .wk-arrow {
+    border: none; cursor: pointer; background: rgba(255,255,255,0.7);
+    width: 42px; height: 42px; border-radius: 50%;
+    font-size: 24px; font-weight: 800; color: var(--ink); line-height: 1;
+    box-shadow: 0 4px 12px var(--shadow);
+  }
+  .wk-arrow:active { transform: translateY(2px); }
+  .wk-arrow:disabled { opacity: 0.3; cursor: default; }
+  .week-range { font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 18px; color: var(--ink); min-width: 180px; text-align: center; }
+  .week-summary { margin-bottom: 22px; }
+
+  /* ---------- Week chart ---------- */
+  .week-chart {
+    max-width: 760px; margin: 0 auto 28px;
+    background: var(--card); border-radius: 24px;
+    padding: 20px 18px; box-shadow: 0 10px 24px var(--shadow);
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .day-row { display: flex; align-items: center; gap: 12px; }
+  .day-name { width: 38px; flex: none; font-weight: 800; font-size: 14px; color: var(--ink); }
+  .day-name.is-today { color: var(--sun); }
+  .day-bars { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+  .bar-track { height: 14px; background: var(--cream); border-radius: 8px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 8px; transition: width 0.4s ease; min-width: 0; }
+  .bar-fill.earned { background: linear-gradient(90deg, var(--grass), var(--grass-deep)); }
+  .bar-fill.spent { background: linear-gradient(90deg, var(--sun), var(--coral)); }
+  .day-val { width: 86px; flex: none; text-align: right; font-size: 12px; font-weight: 700; }
+  .day-val .e { color: var(--grass-deep); }
+  .day-val .s { color: var(--coral); }
+  .chart-legend { display: flex; gap: 18px; justify-content: center; font-size: 12px; font-weight: 800; margin-top: 4px; }
+  .chart-legend span { display: flex; align-items: center; gap: 6px; }
+  .swatch { width: 12px; height: 12px; border-radius: 4px; display: inline-block; }
+  .swatch.e { background: var(--grass-deep); }
+  .swatch.s { background: var(--coral); }
+  .bd-item {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 11px 4px; border-bottom: 1px dashed rgba(31,58,46,0.12);
+    font-size: 15px; font-weight: 700;
+  }
+  .bd-item:last-child { border-bottom: none; }
+  .bd-item .v { font-family: 'Baloo 2', sans-serif; color: var(--grass-deep); }
+</style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="sun-badge">☀️</div>
+    <h1>Summer Quest</h1>
+    <div class="sub" id="dateLabel"></div>
+  </div>
+
+  <div class="tabs" id="tabs">
+    <button class="tab active" data-view="today">Today</button>
+    <button class="tab" data-view="week">This Week</button>
+  </div>
+
+  <!-- ================= TODAY VIEW ================= -->
+  <div id="todayView">
+
+  <div class="bank">
+    <div class="bank-label">Screen Time Bank</div>
+    <div class="bank-big"><span id="remaining">0</span><span class="unit"> left</span></div>
+    <div class="bank-row">
+      <div class="pill earned">⭐ Earned <span class="num" id="earned">0:00</span></div>
+      <div class="pill spent">📺 Spent <span class="num" id="spent">0:00</span></div>
+    </div>
+  </div>
+
+  <div class="section-title">🏆 Earn screen time</div>
+  <div class="grid" id="activityGrid"></div>
+
+  <div class="section-title">📺 Spend screen time</div>
+  <div class="spend">
+    <div class="timer-display" id="timerDisplay">0:00:00</div>
+    <div class="timer-btns">
+      <button class="tbtn start" id="startBtn">▶ Start</button>
+      <button class="tbtn pause" id="pauseBtn" style="display:none;">⏸ Pause</button>
+      <button class="tbtn stop" id="stopBtn" style="display:none;">⏹ Stop &amp; bank</button>
+    </div>
+    <div class="spend-hint">The timer counts down your remaining minutes. Stop anytime to save what's left.</div>
+  </div>
+
+  <div class="history">
+    <h3>📜 Today's log</h3>
+    <ul class="log-list" id="logList"></ul>
+  </div>
+
+  <div class="controls">
+    <button class="ctrl" id="exportBtn">⬇ Export backup</button>
+    <button class="ctrl" id="importBtn">⬆ Import backup</button>
+    <button class="ctrl danger" id="resetDayBtn">↺ Reset today</button>
+    <input type="file" id="importFile" accept="application/json">
+  </div>
+
+  </div><!-- /todayView -->
+
+  <!-- ================= WEEK VIEW ================= -->
+  <div id="weekView" style="display:none;">
+    <div class="week-nav">
+      <button class="wk-arrow" id="prevWeek">‹</button>
+      <div class="week-range" id="weekRange"></div>
+      <button class="wk-arrow" id="nextWeek">›</button>
+    </div>
+
+    <div class="bank week-summary">
+      <div class="bank-label">This Week's Totals</div>
+      <div class="bank-row" style="margin-top:14px;">
+        <div class="pill earned">⭐ Earned <span class="num" id="wkEarned">0:00</span></div>
+        <div class="pill spent">📺 Spent <span class="num" id="wkSpent">0:00</span></div>
+        <div class="pill"><span class="num" id="wkActive" style="color:var(--ocean);">0</span> active days</div>
+      </div>
+    </div>
+
+    <div class="section-title">📅 Day by day</div>
+    <div class="week-chart" id="weekChart"></div>
+
+    <div class="section-title">🏆 Activity breakdown</div>
+    <div class="history">
+      <ul class="log-list" id="wkBreakdown" style="max-height:none;"></ul>
+    </div>
+  </div><!-- /weekView -->
+
+  <div class="toast" id="toast"></div>
+
+<script>
+/* ---------- Activity definitions (edit these to change the rules) ---------- */
+const ACTIVITIES = [
+  { id:'reading',  name:'Reading',          emoji:'📚', inputMin:30, screenMin:60,  label:'+30 min' },
+  { id:'mathwb',   name:'Math Workbook',    emoji:'🔢', inputPages:2, screenMin:30, label:'+2 pages' },
+  { id:'readwb',   name:'Reading Workbook', emoji:'✏️', inputPages:2, screenMin:30, label:'+2 pages' },
+  { id:'legos',    name:'Legos',            emoji:'🧱', inputMin:60, screenMin:45,  label:'+1 hour' },
+  { id:'drawing',  name:'Drawing',          emoji:'🎨', inputMin:30, screenMin:15,  label:'+30 min' },
+  { id:'puzzle',   name:'Puzzle',           emoji:'🧩', inputMin:30, screenMin:15,  label:'+30 min' },
+  { id:'outside',  name:'Playing Outside',  emoji:'🌳', inputMin:30, screenMin:15,  label:'+30 min' },
+  { id:'wordsearch',name:'Word Search Book',emoji:'🔤', inputMin:20, screenMin:10,  label:'+20 min' },
+  { id:'puzzlebk', name:'Puzzle Book',      emoji:'📖', inputMin:20, screenMin:10,  label:'+20 min' },
+];
+
+const STORE_KEY = 'summerQuestData';
+const todayKey = () => new Date().toISOString().slice(0,10);
+
+let state = load();
+
+function blankDay(){
+  const counts = {};
+  ACTIVITIES.forEach(a => counts[a.id] = 0);
+  return { earnedMin:0, spentMin:0, counts, log:[] };
+}
+function load(){
+  let data;
+  try { data = JSON.parse(localStorage.getItem(STORE_KEY)) || {}; }
+  catch(e){ data = {}; }
+  if(!data.days) data.days = {};
+  const tk = todayKey();
+  if(!data.days[tk]) data.days[tk] = blankDay();
+  return data;
+}
+function save(){
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+  catch(e){ toast('Could not save — storage may be full'); }
+}
+function day(){ return state.days[todayKey()]; }
+
+/* ---------- Formatting ---------- */
+function fmtHM(totalMin){
+  const h = Math.floor(totalMin/60);
+  const m = Math.round(totalMin%60);
+  return h + ':' + String(m).padStart(2,'0');
+}
+function fmtRemaining(totalMin){
+  if(totalMin <= 0) return '0 min';
+  const h = Math.floor(totalMin/60);
+  const m = Math.round(totalMin%60);
+  if(h && m) return h + 'h ' + m + 'm';
+  if(h) return h + (h===1?' hour':' hours');
+  return m + ' min';
+}
+
+/* ---------- Render ---------- */
+function renderBank(){
+  const d = day();
+  const rem = d.earnedMin - d.spentMin;
+  document.getElementById('earned').textContent = fmtHM(d.earnedMin);
+  document.getElementById('spent').textContent = fmtHM(d.spentMin);
+  document.getElementById('remaining').textContent = fmtRemaining(rem);
+}
+function renderGrid(){
+  const grid = document.getElementById('activityGrid');
+  grid.innerHTML = '';
+  const d = day();
+  ACTIVITIES.forEach(a => {
+    const earnedTxt = '+' + fmtHM(a.screenMin) + ' screen';
+    const unit = a.inputPages ? (a.inputPages + ' pages') : (a.inputMin + ' min');
+    const done = d.counts[a.id];
+    const card = document.createElement('div');
+    card.className = 'activity';
+    card.innerHTML = `
+      <div class="activity-head">
+        <div class="activity-emoji">${a.emoji}</div>
+        <div>
+          <div class="activity-name">${a.name}</div>
+          <div class="activity-rate">${unit} → ${fmtHM(a.screenMin)} screen</div>
+        </div>
+      </div>
+      <div class="activity-actions">
+        <button class="add-btn" data-id="${a.id}">${a.label}<small>${earnedTxt}</small></button>
+      </div>
+      <div class="activity-today">${done ? '✅ Logged '+done+'× today (+'+fmtHM(done*a.screenMin)+')' : ''}</div>`;
+    grid.appendChild(card);
+  });
+  grid.querySelectorAll('.add-btn').forEach(b => {
+    b.addEventListener('click', () => addActivity(b.dataset.id));
+  });
+}
+function renderLog(){
+  const list = document.getElementById('logList');
+  const d = day();
+  list.innerHTML = '';
+  if(!d.log.length){
+    list.innerHTML = '<div class="log-empty">Nothing logged yet today. Go earn some screen time! 🌞</div>';
+    return;
+  }
+  [...d.log].reverse().forEach(entry => {
+    const li = document.createElement('li');
+    li.className = 'log-item';
+    const sign = entry.min >= 0 ? 'plus' : 'minus';
+    const val = (entry.min >= 0 ? '+' : '−') + fmtHM(Math.abs(entry.min));
+    li.innerHTML = `<span>${entry.icon} ${entry.text}</span>
+      <span><span class="v ${sign}">${val}</span> &nbsp; <span class="t">${entry.time}</span></span>`;
+    list.appendChild(li);
+  });
+}
+function renderAll(){ renderBank(); renderGrid(); renderLog(); updateTimerDisplay(); }
+
+function nowTime(){
+  return new Date().toLocaleTimeString([], {hour:'numeric', minute:'2-digit'});
+}
+
+/* ---------- Actions ---------- */
+function addActivity(id){
+  const a = ACTIVITIES.find(x => x.id === id);
+  const d = day();
+  d.counts[id] += 1;
+  d.earnedMin += a.screenMin;
+  d.log.push({ icon:a.emoji, text:a.name+' '+a.label.replace('+',''), min:a.screenMin, time:nowTime() });
+  save(); renderAll();
+  toast(a.emoji + ' +' + fmtHM(a.screenMin) + ' earned!');
+}
+
+/* ---------- Timer (spend) ---------- */
+let timer = { running:false, remainingSec:0, interval:null, spentThisSession:0 };
+
+function remainingMin(){ const d = day(); return d.earnedMin - d.spentMin; }
+
+function updateTimerDisplay(){
+  const disp = document.getElementById('timerDisplay');
+  let sec = timer.running || timer.remainingSec > 0
+    ? timer.remainingSec
+    : Math.max(0, Math.round(remainingMin()*60));
+  const h = Math.floor(sec/3600);
+  const m = Math.floor((sec%3600)/60);
+  const s = sec%60;
+  disp.textContent = h + ':' + String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
+  disp.classList.toggle('low', sec <= 300);
+}
+
+function startTimer(){
+  if(timer.running) return;
+  if(timer.remainingSec <= 0){
+    timer.remainingSec = Math.round(remainingMin()*60);
+    timer.spentThisSession = 0;
+  }
+  if(timer.remainingSec <= 0){ toast('No screen time left to spend 🙃'); return; }
+  timer.running = true;
+  document.getElementById('startBtn').style.display = 'none';
+  document.getElementById('pauseBtn').style.display = '';
+  document.getElementById('stopBtn').style.display = '';
+  timer.interval = setInterval(() => {
+    timer.remainingSec -= 1;
+    timer.spentThisSession += 1;
+    if(timer.spentThisSession % 60 === 0) commitSpent(1);
+    if(timer.remainingSec <= 0){
+      timer.remainingSec = 0;
+      stopTimer(true);
+      toast('⏰ Time is up!');
+    }
+    updateTimerDisplay();
+  }, 1000);
+}
+function pauseTimer(){
+  timer.running = false;
+  clearInterval(timer.interval);
+  document.getElementById('startBtn').style.display = '';
+  document.getElementById('startBtn').textContent = '▶ Resume';
+  document.getElementById('pauseBtn').style.display = 'none';
+}
+function commitSpent(minutes){
+  const d = day();
+  d.spentMin += minutes;
+  save(); renderBank();
+}
+function stopTimer(auto){
+  timer.running = false;
+  clearInterval(timer.interval);
+  // commit any leftover partial minute that was used
+  const leftoverSec = timer.spentThisSession % 60;
+  if(leftoverSec >= 30) commitSpent(1); // round up a half-minute or more
+  const d = day();
+  const sessionMin = Math.round(timer.spentThisSession/60);
+  if(sessionMin > 0){
+    d.log.push({ icon:'📺', text:'Screen time used', min:-sessionMin, time:nowTime() });
+  }
+  timer.remainingSec = 0;
+  timer.spentThisSession = 0;
+  document.getElementById('startBtn').style.display = '';
+  document.getElementById('startBtn').textContent = '▶ Start';
+  document.getElementById('pauseBtn').style.display = 'none';
+  document.getElementById('stopBtn').style.display = 'none';
+  save(); renderAll();
+  if(!auto && sessionMin>0) toast('Banked. Used ' + fmtHM(sessionMin) + '.');
+}
+
+/* ---------- Backup / reset ---------- */
+function exportData(){
+  const blob = new Blob([JSON.stringify(state, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'summer-quest-' + todayKey() + '.json';
+  a.click(); URL.revokeObjectURL(url);
+  toast('Backup downloaded 💾');
+}
+function importData(file){
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const incoming = JSON.parse(e.target.result);
+      if(!incoming.days) throw new Error('bad file');
+      state = incoming;
+      if(!state.days[todayKey()]) state.days[todayKey()] = blankDay();
+      save(); renderAll();
+      toast('Backup restored ✅');
+    } catch(err){ toast('That file did not look right'); }
+  };
+  reader.readAsText(file);
+}
+function resetDay(){
+  if(!confirm("Clear today's progress? Earned and spent time for today will be reset.")) return;
+  state.days[todayKey()] = blankDay();
+  save(); renderAll();
+  toast('Today reset');
+}
+
+/* ---------- Toast ---------- */
+let toastTimer;
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 1900);
+}
+
+/* ---------- Wire up ---------- */
+document.getElementById('startBtn').addEventListener('click', startTimer);
+document.getElementById('pauseBtn').addEventListener('click', pauseTimer);
+document.getElementById('stopBtn').addEventListener('click', () => stopTimer(false));
+document.getElementById('exportBtn').addEventListener('click', exportData);
+document.getElementById('importBtn').addEventListener('click', () => document.getElementById('importFile').click());
+document.getElementById('importFile').addEventListener('change', e => { if(e.target.files[0]) importData(e.target.files[0]); });
+document.getElementById('resetDayBtn').addEventListener('click', resetDay);
+
+document.getElementById('dateLabel').textContent =
+  new Date().toLocaleDateString([], {weekday:'long', month:'long', day:'numeric'});
+
+/* ---------- Week view ---------- */
+let weekOffset = 0; // 0 = current week, -1 = last week, etc.
+
+function startOfWeek(offset){
+  const d = new Date();
+  d.setHours(0,0,0,0);
+  const day = d.getDay(); // 0=Sun
+  d.setDate(d.getDate() - day + (offset*7));
+  return d;
+}
+function dateKey(d){ return d.toISOString().slice(0,10); }
+
+function renderWeek(){
+  const start = startOfWeek(weekOffset);
+  const days = [];
+  for(let i=0;i<7;i++){
+    const d = new Date(start); d.setDate(start.getDate()+i);
+    days.push(d);
+  }
+  const names = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const tkToday = todayKey();
+
+  const end = days[6];
+  const opt = {month:'short', day:'numeric'};
+  document.getElementById('weekRange').textContent =
+    start.toLocaleDateString([],opt) + ' – ' + end.toLocaleDateString([],opt);
+  document.getElementById('nextWeek').disabled = (weekOffset >= 0);
+
+  let totalEarned=0, totalSpent=0, activeDays=0, maxVal=1;
+  const rows = days.map(d => {
+    const rec = state.days[dateKey(d)];
+    const e = rec ? rec.earnedMin : 0;
+    const s = rec ? rec.spentMin : 0;
+    totalEarned += e; totalSpent += s;
+    if(e>0 || s>0) activeDays++;
+    maxVal = Math.max(maxVal, e, s);
+    return { d, e, s };
+  });
+
+  document.getElementById('wkEarned').textContent = fmtHM(totalEarned);
+  document.getElementById('wkSpent').textContent = fmtHM(totalSpent);
+  document.getElementById('wkActive').textContent = activeDays;
+
+  const chart = document.getElementById('weekChart');
+  chart.innerHTML = '';
+  rows.forEach(r => {
+    const isToday = (weekOffset===0 && dateKey(r.d)===tkToday);
+    const ePct = Math.round((r.e/maxVal)*100);
+    const sPct = Math.round((r.s/maxVal)*100);
+    const row = document.createElement('div');
+    row.className = 'day-row';
+    row.innerHTML = `
+      <div class="day-name ${isToday?'is-today':''}">${names[r.d.getDay()]}</div>
+      <div class="day-bars">
+        <div class="bar-track"><div class="bar-fill earned" style="width:${ePct}%"></div></div>
+        <div class="bar-track"><div class="bar-fill spent" style="width:${sPct}%"></div></div>
+      </div>
+      <div class="day-val"><span class="e">${fmtHM(r.e)}</span> / <span class="s">${fmtHM(r.s)}</span></div>`;
+    chart.appendChild(row);
+  });
+  const legend = document.createElement('div');
+  legend.className = 'chart-legend';
+  legend.innerHTML = `<span><i class="swatch e"></i>Earned</span><span><i class="swatch s"></i>Spent</span>`;
+  chart.appendChild(legend);
+
+  const totals = {};
+  ACTIVITIES.forEach(a => totals[a.id]=0);
+  days.forEach(d => {
+    const rec = state.days[dateKey(d)];
+    if(rec && rec.counts){
+      ACTIVITIES.forEach(a => { totals[a.id] += (rec.counts[a.id]||0); });
+    }
+  });
+  const bd = document.getElementById('wkBreakdown');
+  bd.innerHTML = '';
+  const active = ACTIVITIES.filter(a => totals[a.id] > 0);
+  if(!active.length){
+    bd.innerHTML = '<div class="log-empty">No activities logged this week yet.</div>';
+  } else {
+    active.sort((a,b)=> (totals[b.id]*b.screenMin) - (totals[a.id]*a.screenMin));
+    active.forEach(a => {
+      const li = document.createElement('li');
+      li.className = 'bd-item';
+      li.innerHTML = `<span>${a.emoji} ${a.name} <span style="opacity:0.5;font-size:13px;">×${totals[a.id]}</span></span>
+        <span class="v">+${fmtHM(totals[a.id]*a.screenMin)}</span>`;
+      bd.appendChild(li);
+    });
+  }
+}
+
+function switchView(view){
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.view===view));
+  document.getElementById('todayView').style.display = (view==='today') ? '' : 'none';
+  document.getElementById('weekView').style.display = (view==='week') ? '' : 'none';
+  if(view==='week'){ weekOffset = 0; renderWeek(); }
+}
+document.querySelectorAll('.tab').forEach(t => {
+  t.addEventListener('click', () => switchView(t.dataset.view));
+});
+document.getElementById('prevWeek').addEventListener('click', () => { weekOffset--; renderWeek(); });
+document.getElementById('nextWeek').addEventListener('click', () => { if(weekOffset<0){ weekOffset++; renderWeek(); } });
+
+renderAll();
+</script>
+</body>
+</html>
