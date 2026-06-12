@@ -163,6 +163,10 @@
   .tbtn.start { background: var(--ocean); box-shadow: 0 4px 0 #1d7d97; }
   .tbtn.pause { background: var(--sun); box-shadow: 0 4px 0 #cc6a26; }
   .tbtn.stop  { background: var(--coral); box-shadow: 0 4px 0 #cc4f43; }
+  .tbtn.useall {
+    background: var(--berry); box-shadow: 0 4px 0 #6d42ad;
+    margin-top: 12px; width: 100%; max-width: 320px;
+  }
   .spend-hint { font-size: 13px; font-weight: 700; color: var(--ink); opacity: 0.55; margin-top: 12px; }
 
   /* ---------- History ---------- */
@@ -309,6 +313,7 @@
       <button class="tbtn pause" id="pauseBtn" style="display:none;">⏸ Pause</button>
       <button class="tbtn stop" id="stopBtn" style="display:none;">⏹ Stop &amp; bank</button>
     </div>
+    <button class="tbtn useall" id="useAllBtn">✔ Used all my screen time</button>
     <div class="spend-hint">The timer counts down your remaining minutes. Stop anytime to save what's left.</div>
   </div>
 
@@ -552,7 +557,19 @@ function stopTimer(auto){
   if(!auto && sessionMin>0) toast('Banked. Used ' + fmtHM(sessionMin) + '.');
 }
 
-/* ---------- Backup / reset ---------- */
+/* ---------- Use all remaining at once ---------- */
+function useAllScreenTime(){
+  // if a timer is running, fold its session in first
+  if(timer.running || timer.spentThisSession > 0){ stopTimer(false); }
+  const rem = remainingMin();
+  if(rem <= 0){ toast('No screen time left to use 🙃'); return; }
+  if(!confirm('Mark all ' + fmtRemaining(rem) + ' of remaining screen time as used?')) return;
+  const d = day();
+  d.spentMin += rem;
+  d.log.push({ icon:'📺', text:'Used all remaining', min:-rem, time:nowTime() });
+  save(); renderAll();
+  toast('All screen time used ✔');
+}
 function exportData(){
   const blob = new Blob([JSON.stringify(state, null, 2)], {type:'application/json'});
   const url = URL.createObjectURL(blob);
@@ -595,6 +612,7 @@ function toast(msg){
 document.getElementById('startBtn').addEventListener('click', startTimer);
 document.getElementById('pauseBtn').addEventListener('click', pauseTimer);
 document.getElementById('stopBtn').addEventListener('click', () => stopTimer(false));
+document.getElementById('useAllBtn').addEventListener('click', useAllScreenTime);
 document.getElementById('exportBtn').addEventListener('click', exportData);
 document.getElementById('importBtn').addEventListener('click', () => document.getElementById('importFile').click());
 document.getElementById('importFile').addEventListener('change', e => { if(e.target.files[0]) importData(e.target.files[0]); });
